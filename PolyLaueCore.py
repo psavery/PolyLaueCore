@@ -33,7 +33,13 @@ EnergyHighest=70 # Highest limit of X-ray energy, keV
 #CellParameters=[4.049,4.049,4.049,90,90,90] # Unit cell parameters: a, b, c, alpha, betta, gamma, Angstr., degrees
 # Al (Cu type)
 
-CellParameters=[3.201,3.201,5.195,90,90,120] # Unit cell parameters: a, b, c, alpha, betta, gamma, Angstr., degrees
+#CellParameters=[2.87086,2.87086,2.87086,90,90,90] # Unit cell parameters: a, b, c, alpha, betta, gamma, Angstr., degrees
+# Fe(bcc)
+
+CellParameters=[2.463,2.463,3.948,90,90,120] # Unit cell parameters: a, b, c, alpha, betta, gamma, Angstr., degrees
+# Fe(hcp)
+
+#CellParameters=[3.201,3.201,5.195,90,90,120] # Unit cell parameters: a, b, c, alpha, betta, gamma, Angstr., degrees
 # Mg(hcp)
 
 #CellParameters=[4.96,4.96,3.09,90,90,120] # Unit cell parameters: a, b, c, alpha, betta, gamma, Angstr., degrees
@@ -47,7 +53,7 @@ CellParameters=[3.201,3.201,5.195,90,90,120] # Unit cell parameters: a, b, c, al
 
 
 
-def find(ang_tol=0.07, res_lim=0.6, ref_thr=3, ref_num=10):
+def find(ang_tol=0.07, res_lim=0.4, ref_thr=3, ref_num=10):
     import math
     global EnergyHighest, CellParameters
     with np.load('geosetup.npz') as geo_arr:
@@ -168,7 +174,7 @@ def find(ang_tol=0.07, res_lim=0.6, ref_thr=3, ref_num=10):
             hkl_pri=hkl_prii[vec_sel[0],:]    
             hkl_sec=hkl_seci[vec_sel[0],:]    
             print('Combinations of primary and secondary vectors:', np.shape(hkl_sec)[0])
-            print('J. Appl. Phys., Vol. 86, No. 9, 1 November 1999')
+            print('J. Appl. Phys., Vol. 86, No. 9, 1 November 1999, 5249-5255')
             hkl_axi1=hkl_pri
             obs_axi1=obs_pri
             hkl_axi2=np.cross(hkl_axi1, hkl_sec)
@@ -240,7 +246,7 @@ def find(ang_tol=0.07, res_lim=0.6, ref_thr=3, ref_num=10):
 
 
 
-def find_py(ang_tol=0.07, res_lim=0.6, ref_thr=3, sav_sol=0, ref_num=10):
+def find_py(ang_tol=0.07, res_lim=0.4, ref_thr=3, ref_num=10):
     import math
     global EnergyHighest, CellParameters
     with np.load('geosetup.npz') as geo_arr:
@@ -378,11 +384,6 @@ def find_py(ang_tol=0.07, res_lim=0.6, ref_thr=3, sav_sol=0, ref_num=10):
                             obs_fou=int(np.sum(com_sel))
                             if ref_thr < obs_fou:
                                 n_hist=n_hist+1
-                                if sav_sol == 1:
-                                    abc_dir_w=abc_dir @ hkl_mat
-                                    abc_dir_w=abc_dir_w @ obs_mat.T
-                                    abc_dir_w=np.reshape(abc_dir_w, 9)
-                                    np.save('abc_matrix'+str(n_hist)+'.npy', abc_dir_w)
                             if n_foun < obs_fou:
                                 n_mult=0
                                 abc_dir_n=abc_dir @ hkl_mat
@@ -392,7 +393,7 @@ def find_py(ang_tol=0.07, res_lim=0.6, ref_thr=3, sav_sol=0, ref_num=10):
                                 n_mult=n_mult+1
             if n_foun > ref_thr:
                 print('Combinations of primary and secondary vectors:', n_psc)
-                print('J. Appl. Phys., Vol. 86, No. 9, 1 November 1999')
+                print('J. Appl. Phys., Vol. 86, No. 9, 1 November 1999, 5249-5255')
                 print(' ')
                 print('Indexed reflections:', n_foun)
                 print('...This number MUST be substantially higher than the random solutions limit of', ref_thr)
@@ -445,7 +446,7 @@ def shifts_table(n):
     np.save('ang_shifts.npy', sh_tab)
 
 
-def track(ang_tol=0.07, ang_lim=29, res_lim=0.6, ref_thr=3):
+def track(ang_tol=0.07, ang_lim=29, res_lim=0.3, ref_thr=3):
     import math
     global EnergyHighest
     with np.load('geosetup.npz') as geo_arr:
@@ -589,7 +590,7 @@ def track(ang_tol=0.07, ang_lim=29, res_lim=0.6, ref_thr=3):
     hkl_pri=hkl_pri[vec_sel[0],:]    
     hkl_sec=hkl_sec[vec_sel[0],:]    
     print('Combinations of primary and secondary vectors:', np.shape(hkl_sec)[0])
-    print('J. Appl. Phys., Vol. 86, No. 9, 1 November 1999')
+    print('J. Appl. Phys., Vol. 86, No. 9, 1 November 1999, 5249-5255')
     hkl_axi1=hkl_pri
     obs_axi1=obs_pri
     hkl_axi2=np.cross(hkl_axi1, hkl_sec)
@@ -650,7 +651,7 @@ def track(ang_tol=0.07, ang_lim=29, res_lim=0.6, ref_thr=3):
         np.save('abc_matrix.npy', abc_dir_n)
 
 
-def track_py(ang_tol=0.07, ang_lim=29, res_lim=0.6):
+def track_py(ang_tol=0.07, ang_lim=29, res_lim=0.3):
     import math
     global EnergyHighest
     with np.load('geosetup.npz') as geo_arr:
@@ -799,7 +800,7 @@ def track_py(ang_tol=0.07, ang_lim=29, res_lim=0.6):
                                 abc_dir_n=abc_dir_m
     if n_foun > 0:
         print('Combinations of primary and secondary vectors:', n_psc)
-        print('J. Appl. Phys., Vol. 86, No. 9, 1 November 1999')
+        print('J. Appl. Phys., Vol. 86, No. 9, 1 November 1999, 5249-5255')
         print(' ')
         print('Indexed reflections:', n_foun)
         print('Angular shift, deg.:', round(nang,2))
